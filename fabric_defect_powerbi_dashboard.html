@@ -1,0 +1,263 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans)}
+.db{padding:12px;background:var(--color-background-tertiary);min-height:100vh}
+.header{display:flex;align-items:center;justify-content:space-between;background:#1a3a6b;color:#fff;padding:10px 16px;border-radius:8px;margin-bottom:10px}
+.header h1{font-size:16px;font-weight:500;letter-spacing:.3px}
+.header .sub{font-size:11px;opacity:.75;margin-top:2px}
+.badge{background:#e8b012;color:#1a1a1a;font-size:10px;font-weight:500;padding:3px 8px;border-radius:4px}
+.alert-bar{background:#fef3cd;border:1px solid #e8b012;border-radius:6px;padding:8px 14px;margin-bottom:10px;display:flex;align-items:center;gap:8px;font-size:12px;color:#7a5c00}
+.alert-bar i{font-size:16px;color:#e8b012}
+.slicers{display:flex;gap:8px;margin-bottom:10px;flex-wrap:wrap;align-items:center}
+.slicers label{font-size:11px;color:var(--color-text-secondary);font-weight:500}
+.slicers select{font-size:12px;padding:4px 8px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);cursor:pointer}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.kpi{background:var(--color-background-primary);border-radius:8px;padding:10px 14px;border:0.5px solid var(--color-border-tertiary)}
+.kpi .label{font-size:10px;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.kpi .val{font-size:22px;font-weight:500;color:var(--color-text-primary)}
+.kpi .pill{font-size:10px;padding:2px 6px;border-radius:4px;margin-top:3px;display:inline-block}
+.ok{background:#e6f4ea;color:#2d7a3a}
+.warn{background:#fff3e0;color:#b05f00}
+.bad{background:#fce8e8;color:#b02020}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
+.row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:10px}
+.card{background:var(--color-background-primary);border-radius:8px;padding:12px 14px;border:0.5px solid var(--color-border-tertiary)}
+.card-title{font-size:11px;font-weight:500;color:var(--color-text-secondary);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px;display:flex;align-items:center;gap:6px}
+.card-title i{font-size:14px}
+table.heat{width:100%;border-collapse:collapse;font-size:11px}
+table.heat th{font-size:10px;color:var(--color-text-secondary);padding:4px 6px;text-align:center;font-weight:500;border-bottom:0.5px solid var(--color-border-tertiary)}
+table.heat th:first-child{text-align:left}
+table.heat td{padding:4px 6px;text-align:center;font-weight:500;border-radius:4px}
+table.heat td:first-child{text-align:left;font-weight:400;color:var(--color-text-primary)}
+.radar-wrap{display:flex;justify-content:center;align-items:center}
+</style>
+
+<div class="db">
+  <div class="header">
+    <div>
+      <div class="h1" style="font-size:16px;font-weight:500;color:#fff">🧵 Fabric Defect Detection — Power BI Dashboard</div>
+      <div class="sub">YOLOv8 Model Performance | fabric_defect_output.jpg | June 10, 2026</div>
+    </div>
+    <span class="badge">LIVE</span>
+  </div>
+
+  <div class="alert-bar">
+    <i class="ti ti-alert-triangle" aria-hidden="true"></i>
+    <strong>Threshold Alert:</strong>&nbsp; Recall (64.75%) is below the 65% threshold for all defect types — review model training data.
+  </div>
+
+  <div class="slicers">
+    <label>Zone:</label>
+    <select id="zoneFilter" onchange="filterData()">
+      <option value="all">All Zones</option>
+      <option value="Zone-A">Zone-A</option>
+      <option value="Zone-B">Zone-B</option>
+      <option value="Zone-C">Zone-C</option>
+    </select>
+    <label>Line:</label>
+    <select id="lineFilter" onchange="filterData()">
+      <option value="all">All Lines</option>
+      <option value="Line-1">Line-1</option>
+      <option value="Line-2">Line-2</option>
+      <option value="Line-3">Line-3</option>
+    </select>
+    <label>Severity:</label>
+    <select id="sevFilter" onchange="filterData()">
+      <option value="all">All</option>
+      <option value="High">High</option>
+      <option value="Medium">Medium</option>
+      <option value="Low">Low</option>
+    </select>
+    <label>Defect:</label>
+    <select id="defFilter" onchange="filterData()">
+      <option value="all">All Defects</option>
+      <option value="loose-thread">loose-thread</option>
+      <option value="Fly yarn">Fly yarn</option>
+      <option value="hole">hole</option>
+      <option value="Open-seam">Open-seam</option>
+      <option value="spot">spot</option>
+    </select>
+  </div>
+
+  <div class="kpis" id="kpiRow">
+    <div class="kpi"><div class="label">Avg Precision</div><div class="val" id="kpi1">68.42%</div><span class="pill warn">Below 70%</span></div>
+    <div class="kpi"><div class="label">Avg Recall</div><div class="val" id="kpi2">64.75%</div><span class="pill bad">Below 65%</span></div>
+    <div class="kpi"><div class="label">Avg F1-Score</div><div class="val" id="kpi3">66.53%</div><span class="pill warn">Moderate</span></div>
+    <div class="kpi"><div class="label">mAP50</div><div class="val" id="kpi4">71.88%</div><span class="pill ok">On Target</span></div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-chart-bar" aria-hidden="true"></i>Metrics by Defect Type</div>
+      <div style="position:relative;height:220px"><canvas id="barChart" role="img" aria-label="Bar chart of Precision, Recall and F1 by defect type">All defects show identical metric values: Precision 68.42, Recall 64.75, F1 66.53.</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-chart-line" aria-hidden="true"></i>Metric Trend (mAP50 vs mAP50-95 vs Accuracy)</div>
+      <div style="position:relative;height:220px"><canvas id="lineChart" role="img" aria-label="Line chart comparing mAP50, mAP50-95 and Accuracy across defect types">mAP50 71.88, mAP50-95 58.26, Accuracy 69.14 across all defects.</canvas></div>
+    </div>
+  </div>
+
+  <div class="row2">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-grid-dots" aria-hidden="true"></i>Heatmap — Metrics vs Defect</div>
+      <table class="heat" id="heatTable">
+        <thead><tr><th>Defect</th><th>Precision</th><th>Recall</th><th>F1</th><th>mAP50</th><th>mAP50-95</th><th>Accuracy</th></tr></thead>
+        <tbody id="heatBody"></tbody>
+      </table>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-chart-radar" aria-hidden="true"></i>Defect Distribution by Zone & Severity</div>
+      <div style="position:relative;height:220px"><canvas id="donutChart" role="img" aria-label="Donut chart showing defect distribution across zones and severity">Zone-A: hole, Open-seam (High). Zone-B: Fly yarn, spot. Zone-C: loose-thread.</canvas></div>
+    </div>
+  </div>
+
+  <div class="card" style="margin-bottom:10px">
+    <div class="card-title"><i class="ti ti-table" aria-hidden="true"></i>Conditional Formatted Table — Threshold Alerts</div>
+    <table style="width:100%;border-collapse:collapse;font-size:12px" id="mainTable">
+      <thead style="background:var(--color-background-secondary)">
+        <tr>
+          <th style="padding:6px 8px;text-align:left;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Defect</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Zone</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Line</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Severity</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Precision</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Recall</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">F1</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">mAP50</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Accuracy</th>
+          <th style="padding:6px 8px;text-align:center;font-size:10px;font-weight:500;color:var(--color-text-secondary);border-bottom:0.5px solid var(--color-border-tertiary)">Status</th>
+        </tr>
+      </thead>
+      <tbody id="tableBody"></tbody>
+    </table>
+  </div>
+
+  <div style="font-size:10px;color:var(--color-text-secondary);text-align:center;padding:4px 0">
+    🟢 ≥70% &nbsp;|&nbsp; 🟡 65–69% &nbsp;|&nbsp; 🔴 &lt;65% &nbsp;|&nbsp; Model: YOLOv8 &nbsp;|&nbsp; Image: fabric_defect_output.jpg
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+const allData = [
+  {defect:'loose-thread',zone:'Zone-A',line:'Line-1',sev:'Medium',p:68.42,r:64.75,f1:66.53,map50:71.88,map95:58.26,acc:69.14},
+  {defect:'Fly yarn',zone:'Zone-B',line:'Line-1',sev:'Low',p:68.42,r:64.75,f1:66.53,map50:71.88,map95:58.26,acc:69.14},
+  {defect:'hole',zone:'Zone-A',line:'Line-2',sev:'High',p:68.42,r:64.75,f1:66.53,map50:71.88,map95:58.26,acc:69.14},
+  {defect:'Open-seam',zone:'Zone-C',line:'Line-2',sev:'High',p:68.42,r:64.75,f1:66.53,map50:71.88,map95:58.26,acc:69.14},
+  {defect:'spot',zone:'Zone-B',line:'Line-3',sev:'Medium',p:68.42,r:64.75,f1:66.53,map50:71.88,map95:58.26,acc:69.14}
+];
+
+function cellColor(v){return v>=70?'#c8f0d0':v>=65?'#fff3cd':'#f8d7d7';}
+function cellText(v){return v>=70?'#155724':v>=65?'#7a5c00':'#842029';}
+function statusBadge(row){
+  if(row.r<65&&row.p<70) return '<span style="background:#f8d7d7;color:#842029;padding:2px 8px;border-radius:4px;font-size:10px">⚠ Alert</span>';
+  if(row.p<70) return '<span style="background:#fff3cd;color:#7a5c00;padding:2px 8px;border-radius:4px;font-size:10px">⚡ Warn</span>';
+  return '<span style="background:#c8f0d0;color:#155724;padding:2px 8px;border-radius:4px;font-size:10px">✓ OK</span>';
+}
+function sevBadge(s){
+  const c={High:['#f8d7d7','#842029'],Medium:['#fff3cd','#7a5c00'],Low:['#c8f0d0','#155724']};
+  return `<span style="background:${c[s][0]};color:${c[s][1]};padding:2px 7px;border-radius:4px;font-size:10px">${s}</span>`;
+}
+
+let barChart,lineChart,donutChart;
+
+function getFiltered(){
+  const z=document.getElementById('zoneFilter').value;
+  const l=document.getElementById('lineFilter').value;
+  const sv=document.getElementById('sevFilter').value;
+  const d=document.getElementById('defFilter').value;
+  return allData.filter(r=>
+    (z==='all'||r.zone===z)&&
+    (l==='all'||r.line===l)&&
+    (sv==='all'||r.sev===sv)&&
+    (d==='all'||r.defect===d)
+  );
+}
+
+function renderHeat(data){
+  const b=document.getElementById('heatBody');
+  b.innerHTML=data.map(r=>`<tr>
+    <td>${r.defect}</td>
+    <td style="background:${cellColor(r.p)};color:${cellText(r.p)}">${r.p.toFixed(2)}</td>
+    <td style="background:${cellColor(r.r)};color:${cellText(r.r)}">${r.r.toFixed(2)}</td>
+    <td style="background:${cellColor(r.f1)};color:${cellText(r.f1)}">${r.f1.toFixed(2)}</td>
+    <td style="background:${cellColor(r.map50)};color:${cellText(r.map50)}">${r.map50.toFixed(2)}</td>
+    <td style="background:${cellColor(r.map95)};color:${cellText(r.map95)}">${r.map95.toFixed(2)}</td>
+    <td style="background:${cellColor(r.acc)};color:${cellText(r.acc)}">${r.acc.toFixed(2)}</td>
+  </tr>`).join('');
+}
+
+function renderTable(data){
+  const b=document.getElementById('tableBody');
+  b.innerHTML=data.map((r,i)=>`<tr style="border-bottom:0.5px solid var(--color-border-tertiary);${i%2===1?'background:var(--color-background-secondary)':''}">
+    <td style="padding:6px 8px;font-size:12px">${r.defect}</td>
+    <td style="padding:6px 8px;text-align:center;font-size:11px;color:var(--color-text-secondary)">${r.zone}</td>
+    <td style="padding:6px 8px;text-align:center;font-size:11px;color:var(--color-text-secondary)">${r.line}</td>
+    <td style="padding:6px 8px;text-align:center">${sevBadge(r.sev)}</td>
+    <td style="padding:6px 8px;text-align:center;background:${cellColor(r.p)};color:${cellText(r.p)};font-weight:500;font-size:12px">${r.p.toFixed(2)}%</td>
+    <td style="padding:6px 8px;text-align:center;background:${cellColor(r.r)};color:${cellText(r.r)};font-weight:500;font-size:12px">${r.r.toFixed(2)}%</td>
+    <td style="padding:6px 8px;text-align:center;background:${cellColor(r.f1)};color:${cellText(r.f1)};font-weight:500;font-size:12px">${r.f1.toFixed(2)}%</td>
+    <td style="padding:6px 8px;text-align:center;background:${cellColor(r.map50)};color:${cellText(r.map50)};font-weight:500;font-size:12px">${r.map50.toFixed(2)}%</td>
+    <td style="padding:6px 8px;text-align:center;background:${cellColor(r.acc)};color:${cellText(r.acc)};font-weight:500;font-size:12px">${r.acc.toFixed(2)}%</td>
+    <td style="padding:6px 8px;text-align:center">${statusBadge(r)}</td>
+  </tr>`).join('');
+}
+
+function renderKPIs(data){
+  if(!data.length) return;
+  const avg=k=>data.reduce((s,r)=>s+r[k],0)/data.length;
+  const p=avg('p'),r=avg('r'),f=avg('f1'),m=avg('map50');
+  document.getElementById('kpi1').textContent=p.toFixed(2)+'%';
+  document.getElementById('kpi2').textContent=r.toFixed(2)+'%';
+  document.getElementById('kpi3').textContent=f.toFixed(2)+'%';
+  document.getElementById('kpi4').textContent=m.toFixed(2)+'%';
+}
+
+function updateCharts(data){
+  const labels=data.map(r=>r.defect);
+  if(barChart) barChart.destroy();
+  barChart=new Chart(document.getElementById('barChart'),{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'Precision',data:data.map(r=>r.p),backgroundColor:'#378ADD',borderRadius:3},
+      {label:'Recall',data:data.map(r=>r.r),backgroundColor:'#E24B4A',borderRadius:3},
+      {label:'F1-Score',data:data.map(r=>r.f1),backgroundColor:'#1D9E75',borderRadius:3}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},scales:{y:{min:55,max:75,ticks:{font:{size:10}}},x:{ticks:{font:{size:9}}}}}
+  });
+
+  if(lineChart) lineChart.destroy();
+  lineChart=new Chart(document.getElementById('lineChart'),{
+    type:'line',
+    data:{labels,datasets:[
+      {label:'mAP50',data:data.map(r=>r.map50),borderColor:'#378ADD',backgroundColor:'rgba(55,138,221,0.08)',tension:.4,pointRadius:4,fill:true,borderDash:[]},
+      {label:'mAP50-95',data:data.map(r=>r.map95),borderColor:'#E24B4A',backgroundColor:'rgba(226,75,74,0.08)',tension:.4,pointRadius:4,fill:true,borderDash:[4,4]},
+      {label:'Accuracy',data:data.map(r=>r.acc),borderColor:'#1D9E75',backgroundColor:'rgba(29,158,117,0.08)',tension:.4,pointRadius:4,fill:true,borderDash:[2,2]}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{labels:{font:{size:10},boxWidth:10}}},scales:{y:{min:50,max:80,ticks:{font:{size:10}}},x:{ticks:{font:{size:9}}}}}
+  });
+
+  const sevCounts={High:0,Medium:0,Low:0};
+  data.forEach(r=>sevCounts[r.sev]++);
+  if(donutChart) donutChart.destroy();
+  donutChart=new Chart(document.getElementById('donutChart'),{
+    type:'doughnut',
+    data:{
+      labels:['High Severity','Medium Severity','Low Severity'],
+      datasets:[{data:[sevCounts.High,sevCounts.Medium,sevCounts.Low],backgroundColor:['#E24B4A','#EF9F27','#1D9E75'],borderWidth:2}]
+    },
+    options:{responsive:true,maintainAspectRatio:false,cutout:'65%',plugins:{legend:{position:'bottom',labels:{font:{size:10},boxWidth:10}}}}
+  });
+}
+
+function filterData(){
+  const data=getFiltered();
+  renderKPIs(data);
+  renderHeat(data);
+  renderTable(data);
+  updateCharts(data);
+}
+
+filterData();
+</script>
